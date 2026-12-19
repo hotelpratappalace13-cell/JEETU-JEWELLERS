@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart | JEETU JEWELLERS</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .cart-heading {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .cart-heading h1 {
+      font-family: 'Playfair Display',serif;
+      font-size: 34px;
+    }
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 25px;
+      align-items: start;
+    }
+    .cart-items,.cart-summary {
+      background: white;
+      padding: 22px;
+      border: 1px solid #eee3d0;
+      border-radius: 6px;
+    }
+    .cart-item {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 15px;
+      padding: 15px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .cart-item img {
+      width: 100px;
+      height: 110px;
+      object-fit: cover;
+      background: #f5f0e6;
+    }
+    .cart-item h3 {
+      color: #332719;
+      margin-bottom: 7px;
+    }
+    .cart-item-price {
+      color: #98712e;
+      font-weight: bold;
+    }
+    .quantity-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .quantity-controls button {
+      width: 30px;
+      height: 30px;
+      border: 1px solid #b58a3b;
+      background: white;
+      color: #8b6829;
+      cursor: pointer;
+    }
+    .remove-btn {
+      border: none;
+      background: none;
+      color: #a33;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .cart-empty {
+      text-align: center;
+      padding: 35px 10px;
+      color: #777;
+    }
+    .cart-empty h2 {
+      font-family: 'Playfair Display',serif;
+      color: #222;
+      margin-bottom: 10px;
+    }
+    .cart-summary h2 {
+      font-family: 'Playfair Display',serif;
+      margin-bottom: 20px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .summary-total {
+      font-weight: bold;
+      font-size: 19px;
+      color: #8b6829;
+    }
+    .checkout-button {
+      display: block;
+      text-align: center;
+      width: 100%;
+      padding: 14px;
+      margin-top: 20px;
+      background: #b58a3b;
+      color: white;
+      border: none;
+      font: inherit;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .checkout-button.disabled {
+      opacity: .5;
+      pointer-events: none;
+    }
+    .continue-shopping {
+      display: inline-block;
+      margin-top: 20px;
+      color: #98712e;
+    }
+    @media(max-width:700px) {
+      .cart-layout { grid-template-columns: 1fr; }
+      .cart-heading h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <div class="logo">
+      <a href="index.html">JEETU JEWELLERS</a>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="products.html">Fine Jewellery</a>
+      <a href="imitation.html">Artificial Jewellery</a>
+      <a href="rates.html">Gold Rates</a>
+      <a href="wishlist.html">Wishlist</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container section">
+
+  <div class="cart-heading">
+    <h1>Shopping Cart</h1>
+    <p>Review your selected jewellery.</p>
+  </div>
+
+  <div class="cart-layout">
+
+    <section class="cart-items" id="cartItems"></section>
+
+    <aside class="cart-summary">
+      <h2>Order Summary</h2>
+
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span id="cartSubtotal">₹0</span>
+      </div>
+
+      <div class="summary-row">
+        <span>Delivery</span>
+        <span id="cartDelivery">To be confirmed</span>
+      </div>
+
+      <div class="summary-row summary-total">
+        <span>Total</span>
+        <span id="cartTotal">₹0</span>
+      </div>
+
+      <a href="checkout.html" id="checkoutButton" class="checkout-button">
+        Proceed to Checkout
+      </a>
+
+      <a href="products.html" class="continue-shopping">
+        ← Continue Shopping
+      </a>
+    </aside>
+
+  </div>
+
+</main>
+
+<footer>
+  <h2>JEETU JEWELLERS</h2>
+  <p>Elegance That Lasts Forever</p>
+  <div class="footer-bottom">
+    © 2026 JEETU JEWELLERS. All Rights Reserved.
+  </div>
+</footer>
+
+<script>
+const CART_KEY = "jeetuCart";
+
+function readCart() {
+  try {
+    return JSON.parse(localStorage.getItem(CART_KEY)) || [];
+  } catch(e) {
+    return [];
+  }
+}
+
+function saveCart(cart) {
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+}
+
+function money(amount) {
+  return "₹" + Number(amount || 0).toLocaleString("en-IN");
+}
+
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function renderCart() {
+  const cart = readCart();
+  const container = document.getElementById("cartItems");
+
+  if (!cart.length) {
+    container.innerHTML = `
+      <div class="cart-empty">
+        <h2>Your Cart is Empty</h2>
+        <p>Your selected jewellery will appear here.</p>
+        <a href="products.html" class="continue-shopping">
+          Continue Shopping →
+        </a>
+      </div>`;
+
+    document.getElementById("cartSubtotal").textContent = money(0);
+    document.getElementById("cartTotal").textContent = money(0);
+    document.getElementById("checkoutButton").classList.add("disabled");
+    return;
+  }
+
+  let subtotal = 0;
+
+  container.innerHTML = cart.map((item,index) => {
+    const price = Number(item.price || 0);
+    const quantity = Math.max(1, Number(item.quantity || 1));
+    const total = price * quantity;
+    subtotal += total;
+
+    const image = item.image ||
+      (Array.isArray(item.images) ? item.images[0] : "") || "";
+
+    const name = item.name || item.productName || "Jewellery";
+
+    return `
+      <div class="cart-item">
+        <img src="${safeText(image)}" alt="${safeText(name)}"
+             onerror="this.style.display='none'">
+
+        <div>
+          <h3>${safeText(name)}</h3>
+          <p class="cart-item-price">${money(price)}</p>
+
+          <div class="quantity-controls">
+            <button onclick="changeQuantity(${index},-1)">−</button>
+            <strong>${quantity}</strong>
+            <button onclick="changeQuantity(${index},1)">+</button>
+          </div>
+
+          <p style="margin-top:8px;">Item Total: ${money(total)}</p>
+
+          <button class="remove-btn" onclick="removeItem(${index})">
+            Remove
+          </button>
+        </div>
+      </div>`;
+  }).join("");
+
+  document.getElementById("cartSubtotal").textContent = money(subtotal);
+  document.getElementById("cartTotal").textContent = money(subtotal);
+  document.getElementById("cartDelivery").textContent = "To be confirmed";
+  document.getElementById("checkoutButton").classList.remove("disabled");
+}
+
+function changeQuantity(index,change) {
+  const cart = readCart();
+  if (!cart[index]) return;
+
+  cart[index].quantity = Math.max(
+    1,
+    Number(cart[index].quantity || 1) + change
+  );
+
+  saveCart(cart);
+  renderCart();
+}
+
+function removeItem(index) {
+  const cart = readCart();
+  cart.splice(index,1);
+  saveCart(cart);
+  renderCart();
+}
+
+renderCart();
+</script>
+
+</body>
+</html>

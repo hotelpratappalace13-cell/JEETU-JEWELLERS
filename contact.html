@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Us | JEETU JEWELLERS</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.contact-hero{
+background:#17130e;color:white;text-align:center;padding:55px 15px;
+}
+.contact-hero h1{
+font-family:'Playfair Display',serif;color:#c69b45;font-size:38px;
+}
+.contact-hero p{color:#ddd2c1;margin-top:10px}
+.contact-layout{
+display:grid;grid-template-columns:1fr 1fr;gap:25px;
+}
+.contact-card{
+background:white;padding:28px;border-radius:8px;
+box-shadow:0 5px 20px rgba(0,0,0,.05);
+}
+.contact-card h2{
+font-family:'Playfair Display',serif;margin-bottom:18px;
+}
+.contact-info{
+padding:15px 0;border-bottom:1px solid #eee;
+}
+.contact-info strong{color:#a77a25}
+.contact-info p{margin-top:5px;overflow-wrap:anywhere}
+.contact-card label{
+display:block;margin:13px 0 6px;font-weight:600;
+}
+.contact-card input,.contact-card textarea{
+width:100%;padding:12px;border:1px solid #ddd;
+border-radius:5px;box-sizing:border-box;font-size:15px;
+}
+.contact-card textarea{resize:vertical}
+.contact-card .btn{width:100%;margin-top:18px;cursor:pointer}
+.whatsapp-btn{
+display:block;text-align:center;margin-top:18px;
+background:#c69b45;color:#17130e;padding:13px;
+border-radius:4px;font-weight:600;text-decoration:none;
+}
+.contact-message{
+display:none;margin-top:15px;padding:12px;
+background:#f7f1e5;color:#795719;border-radius:5px;
+font-size:13px;text-align:center;
+}
+@media(max-width:700px){
+.contact-layout{grid-template-columns:1fr}
+.contact-hero h1{font-size:30px}
+.contact-card{padding:21px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+<a href="index.html" class="logo">JEETU JEWELLERS</a>
+<nav>
+<a href="index.html">Home</a>
+<a href="products.html">Products</a>
+<a href="rates.html">Gold Rates</a>
+<a href="my-orders.html">My Orders</a>
+</nav>
+</header>
+
+<section class="contact-hero">
+<h1>Contact Us</h1>
+<p>We are here to help you.</p>
+</section>
+
+<main class="container section">
+
+<div class="contact-layout">
+
+<section class="contact-card">
+<h2>Get In Touch</h2>
+
+<div class="contact-info">
+<strong>Shop Name</strong>
+<p>JEETU JEWELLERS</p>
+</div>
+
+<div class="contact-info">
+<strong>Mobile Number</strong>
+<p id="shopMobile">Will be updated by owner</p>
+</div>
+
+<div class="contact-info">
+<strong>Email</strong>
+<p id="shopEmail">Will be updated by owner</p>
+</div>
+
+<div class="contact-info">
+<strong>Shop Address</strong>
+<p id="shopAddress">Will be updated by owner</p>
+</div>
+
+<a href="#" class="whatsapp-btn" id="whatsappLink">
+WhatsApp Enquiry
+</a>
+
+<p style="font-size:12px;color:#777;margin-top:12px">
+Contact details will appear here after the owner updates them.
+</p>
+</section>
+
+<section class="contact-card">
+<h2>Send Us A Message</h2>
+
+<form id="contactForm">
+
+<label>Your Name</label>
+<input type="text" id="name"
+placeholder="Enter your name" required>
+
+<label>Mobile Number</label>
+<input type="tel" id="mobile"
+placeholder="10-digit mobile number"
+pattern="[0-9]{10}" maxlength="10" required>
+
+<label>Email Address</label>
+<input type="email" id="email"
+placeholder="Enter your email">
+
+<label>Subject</label>
+<input type="text" id="subject"
+placeholder="Enter subject" required>
+
+<label>Your Message</label>
+<textarea id="message" rows="4"
+placeholder="Write your message..." required></textarea>
+
+<button type="submit" class="btn">Send Message</button>
+
+</form>
+
+<div class="contact-message" id="contactMessage"></div>
+</section>
+
+</div>
+</main>
+
+<footer>
+<h2>JEETU JEWELLERS</h2>
+<p>Elegance • Trust • Tradition</p>
+<p>Premium Gold, Silver & Diamond Jewellery</p>
+<div class="footer-bottom">
+© 2026 JEETU JEWELLERS. All Rights Reserved.
+</div>
+</footer>
+
+<script>
+const CONTACT_KEY="jeetuContact";
+const MESSAGE_KEY="jeetuMessages";
+
+function loadContact(){
+
+let contact={};
+
+try{
+contact=JSON.parse(localStorage.getItem(CONTACT_KEY))||{};
+}catch(e){}
+
+const phone=String(contact.phone||contact.mobile||"").replace(/\D/g,"");
+
+document.getElementById("shopMobile").textContent=
+contact.phone||contact.mobile||"Will be updated by owner";
+
+document.getElementById("shopEmail").textContent=
+contact.email||"Will be updated by owner";
+
+document.getElementById("shopAddress").textContent=
+contact.address||"Will be updated by owner";
+
+const whatsapp=document.getElementById("whatsappLink");
+
+if(phone){
+whatsapp.href="https://wa.me/"+phone+
+"?text="+encodeURIComponent("Hello JEETU JEWELLERS, I want to enquire about your jewellery.");
+whatsapp.target="_blank";
+}else{
+whatsapp.href="#";
+whatsapp.addEventListener("click",function(e){
+e.preventDefault();
+alert("WhatsApp number will be updated by the shop owner.");
+});
+}
+}
+
+document.getElementById("contactForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+const mobile=document.getElementById("mobile").value.trim();
+
+if(!/^[0-9]{10}$/.test(mobile)){
+alert("Please enter a valid 10-digit mobile number.");
+return;
+}
+
+const messageData={
+id:"MSG"+Date.now(),
+name:document.getElementById("name").value.trim(),
+mobile:mobile,
+email:document.getElementById("email").value.trim(),
+subject:document.getElementById("subject").value.trim(),
+message:document.getElementById("message").value.trim(),
+date:new Date().toISOString(),
+status:"New"
+};
+
+try{
+let messages=[];
+
+try{
+messages=JSON.parse(localStorage.getItem(MESSAGE_KEY))||[];
+if(!Array.isArray(messages))messages=[];
+}catch(e){messages=[];}
+
+messages.push(messageData);
+localStorage.setItem(MESSAGE_KEY,JSON.stringify(messages));
+
+const output=document.getElementById("contactMessage");
+output.textContent="Your message has been saved successfully. Thank you for contacting JEETU JEWELLERS.";
+output.style.display="block";
+
+document.getElementById("contactForm").reset();
+
+}catch(error){
+alert("Message save nahi ho paya. Please try again.");
+}
+});
+
+loadContact();
+</script>
+
+</body>
+</html>

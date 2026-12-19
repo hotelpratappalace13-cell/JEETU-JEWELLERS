@@ -1,0 +1,347 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details | JEETU JEWELLERS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .details-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 35px;
+      align-items: start;
+      margin-top: 25px;
+    }
+    .gallery-main {
+      width: 100%;
+      height: 430px;
+      background: #f5f0e6;
+      border: 1px solid #eee3d0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .gallery-main img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .gallery-thumbs {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .gallery-thumbs img {
+      width: 75px;
+      height: 75px;
+      object-fit: cover;
+      border: 1px solid #d6bd86;
+      cursor: pointer;
+      padding: 3px;
+    }
+    .gallery-thumbs img.active {
+      border: 2px solid #8b6829;
+    }
+    .product-info h1 {
+      font-family: 'Playfair Display',serif;
+      font-size: 32px;
+      margin: 10px 0;
+      color: #332719;
+    }
+    .product-price {
+      font-size: 27px;
+      color: #9b742d;
+      font-weight: bold;
+      margin: 18px 0;
+    }
+    .product-description {
+      color: #666;
+      line-height: 1.7;
+    }
+    .product-meta {
+      border-top: 1px solid #eee;
+      margin-top: 20px;
+    }
+    .product-meta p {
+      padding: 11px 0;
+      border-bottom: 1px solid #eee;
+      color: #555;
+    }
+    .detail-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 25px;
+    }
+    .detail-actions button,
+    .detail-actions a {
+      padding: 13px 18px;
+      border: 1px solid #b58a3b;
+      background: #b58a3b;
+      color: white;
+      cursor: pointer;
+      font: inherit;
+      text-decoration: none;
+    }
+    .detail-actions .wishlist-btn {
+      background: transparent;
+      color: #8b6829;
+    }
+    .detail-note {
+      margin-top: 22px;
+      padding: 15px;
+      background: #faf7ef;
+      color: #75613c;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .not-found {
+      text-align: center;
+      padding: 60px 15px;
+    }
+    @media(max-width:700px) {
+      .details-layout { grid-template-columns: 1fr; }
+      .gallery-main { height: 300px; }
+      .product-info h1 { font-size: 27px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <div class="logo">
+      <a href="index.html">JEETU JEWELLERS</a>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="products.html">Fine Jewellery</a>
+      <a href="imitation.html">Artificial Jewellery</a>
+      <a href="rates.html">Gold Rates</a>
+      <a href="cart.html">Cart</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container section">
+
+  <p><a href="javascript:history.back()">← Back to Collection</a></p>
+
+  <div id="productDetails">
+    <div class="not-found">
+      <h2>Loading Product...</h2>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <h2>JEETU JEWELLERS</h2>
+  <p>Elegance That Lasts Forever</p>
+  <div class="footer-bottom">
+    © 2026 JEETU JEWELLERS. All Rights Reserved.
+  </div>
+</footer>
+
+<script>
+const PRODUCT_KEY = "jeetuProducts";
+const CART_KEY = "jeetuCart";
+const WISHLIST_KEY = "jeetuWishlist";
+
+let currentProduct = null;
+
+function getProducts() {
+  try {
+    return JSON.parse(localStorage.getItem(PRODUCT_KEY)) || [];
+  } catch(e) {
+    return [];
+  }
+}
+
+function getProductId() {
+  return new URLSearchParams(window.location.search).get("id");
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function getImages(product) {
+  if (Array.isArray(product.images) && product.images.length) {
+    return product.images.filter(Boolean);
+  }
+  return product.image ? [product.image] : [];
+}
+
+function showImage(src, element) {
+  document.getElementById("mainProductImage").src = src;
+
+  document.querySelectorAll(".gallery-thumbs img")
+    .forEach(img => img.classList.remove("active"));
+
+  if (element) element.classList.add("active");
+}
+
+function renderProduct() {
+  const id = getProductId();
+  const products = getProducts();
+
+  currentProduct = products.find(p => String(p.id) === String(id));
+
+  const container = document.getElementById("productDetails");
+
+  if (!currentProduct) {
+    container.innerHTML = `
+      <div class="not-found">
+        <h2>Product Not Found</h2>
+        <p>This product may have been removed or is unavailable.</p>
+        <a href="products.html">Browse Collection</a>
+      </div>`;
+    return;
+  }
+
+  const p = currentProduct;
+  const name = p.name || p.productName || "Jewellery";
+  const category = p.category || p.productCategory || "Jewellery";
+  const price = Number(p.price || 0);
+  const images = getImages(p);
+  const firstImage = images[0] || "";
+
+  const imageHTML = firstImage
+    ? `<img id="mainProductImage" src="${escapeHTML(firstImage)}" alt="${escapeHTML(name)}">`
+    : `<div id="mainProductImage" style="color:#98763b;padding:30px;text-align:center;">JEETU JEWELLERS<br>Product Image</div>`;
+
+  const thumbsHTML = images.length > 1
+    ? `<div class="gallery-thumbs">
+        ${images.map((src,index) => `
+          <img src="${escapeHTML(src)}"
+               class="${index === 0 ? "active" : ""}"
+               alt="Product Photo ${index + 1}"
+               onclick="showImage('${escapeHTML(src).replace(/'/g,"&#39;")}',this)">
+        `).join("")}
+      </div>`
+    : "";
+
+  container.innerHTML = `
+    <section class="details-layout">
+
+      <div>
+        <div class="gallery-main">
+          ${imageHTML}
+        </div>
+        ${thumbsHTML}
+      </div>
+
+      <div class="product-info">
+
+        <p style="color:#98763b;font-weight:bold;">JEETU JEWELLERS COLLECTION</p>
+
+        <h1>${escapeHTML(name)}</h1>
+
+        <p class="product-price">₹${price.toLocaleString("en-IN")}</p>
+
+        <p class="product-description">
+          ${escapeHTML(p.description || "Discover elegant jewellery crafted with attention to detail and timeless design.")}
+        </p>
+
+        <div class="product-meta">
+          <p><strong>Category:</strong> ${escapeHTML(category)}</p>
+          <p><strong>Type:</strong> ${escapeHTML(p.type || "Fine Jewellery")}</p>
+          <p><strong>Metal:</strong> ${escapeHTML(p.metal || "As per product details")}</p>
+          <p><strong>Weight:</strong> ${escapeHTML(p.weight || "As per product details")}</p>
+          <p><strong>Purity:</strong> ${escapeHTML(p.purity || "As per product details")}</p>
+          <p><strong>Availability:</strong> ${Number(p.stock) > 0 ? "In Stock" : "Please enquire"}</p>
+        </div>
+
+        <div class="detail-actions">
+          <button type="button" onclick="addProductToCart()">
+            Add to Cart
+          </button>
+
+          <button type="button" class="wishlist-btn" onclick="addProductToWishlist()">
+            ♡ Wishlist
+          </button>
+
+          <a href="contact.html">Enquire Now</a>
+        </div>
+
+        <div class="detail-note">
+          Final product price and availability will be confirmed by JEETU JEWELLERS.
+        </div>
+
+      </div>
+    </section>
+  `;
+}
+
+function addProductToCart() {
+  if (!currentProduct) return;
+
+  let cart = [];
+  try {
+    cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+  } catch(e) {}
+
+  const existing = cart.find(item => String(item.id) === String(currentProduct.id));
+
+  if (existing) {
+    existing.quantity = Number(existing.quantity || 1) + 1;
+  } else {
+    const images = getImages(currentProduct);
+    cart.push({
+      ...currentProduct,
+      image: currentProduct.image || images[0] || "",
+      quantity: 1
+    });
+  }
+
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  alert("Product added to Cart successfully!");
+}
+
+function addProductToWishlist() {
+  if (!currentProduct) return;
+
+  let wishlist = [];
+  try {
+    wishlist = JSON.parse(localStorage.getItem(WISHLIST_KEY)) || [];
+  } catch(e) {}
+
+  const alreadyAdded = wishlist.some(
+    item => String(item.id) === String(currentProduct.id)
+  );
+
+  if (alreadyAdded) {
+    alert("This product is already in your Wishlist.");
+    return;
+  }
+
+  const images = getImages(currentProduct);
+
+  wishlist.push({
+    ...currentProduct,
+    image: currentProduct.image || images[0] || ""
+  });
+
+  localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist));
+  alert("Product added to Wishlist!");
+}
+
+renderProduct();
+</script>
+
+</body>
+</html>

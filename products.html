@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jewellery Collection | JEETU JEWELLERS</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+*{box-sizing:border-box}
+body{background:#080808;color:#fff;font-family:Arial,sans-serif;margin:0}
+a{text-decoration:none;color:inherit}
+.header{padding:18px 5%;border-bottom:1px solid #514020;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+.logo{font:23px Georgia,serif;color:#d7b66c;letter-spacing:2px}
+.header nav{display:flex;gap:17px;flex-wrap:wrap;font-size:12px}
+.header nav a:hover{color:#d7b66c}
+.container{width:90%;max-width:1250px;margin:auto}
+.collection-heading{text-align:center;padding:45px 10px 30px}
+.collection-heading small{color:#d7b66c;letter-spacing:4px}
+.collection-heading h1{font:36px Georgia,serif;margin:15px 0}
+.collection-heading p{color:#aaa;line-height:1.7}
+.category-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:25px}
+.category-links a{border:1px solid #c69b45;padding:9px 18px;color:#d7b66c;border-radius:25px;font-size:12px}
+.category-links a:hover{background:#c69b45;color:#111}
+.collection-tools{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:25px}
+.collection-tools input,.collection-tools select{flex:1;min-width:160px;padding:13px;border:1px solid #66512d;background:#17130d;color:#fff;border-radius:2px;font-size:13px}
+.collection-tools input::placeholder{color:#aaa}
+.product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:45px}
+.product-card{background:#151515;border:1px solid #302719;overflow:hidden}
+.product-card img{width:100%;height:220px;object-fit:cover;display:block;background:#222}
+.product-card h3{font:18px Georgia,serif;padding:12px 12px 5px}
+.product-card .price{color:#d7b66c;padding:5px 12px;font-size:14px}
+.product-card .category{color:#aaa;padding:0 12px;font-size:11px}
+.product-card a{display:block;color:#d7b66c;padding:14px 12px;font-size:11px;letter-spacing:1px}
+.product-card a:hover{background:#302719}
+.empty{text-align:center;padding:45px 15px;border:1px solid #514020;color:#aaa;grid-column:1/-1;line-height:1.8}
+.result-count{text-align:center;color:#aaa;font-size:12px;margin-bottom:18px}
+.imitation-banner{margin:35px 0;padding:35px 20px;text-align:center;background:#17130d;border:1px solid #b58a3b}
+.imitation-banner h2{font:28px Georgia,serif;color:#d7b66c;margin-bottom:12px}
+.imitation-banner p{color:#ccc}
+.btn{display:inline-block;background:#d7b66c;color:#111;padding:13px 22px;margin-top:18px;font-size:11px;font-weight:bold;letter-spacing:1px}
+footer{text-align:center;padding:35px 10px;border-top:1px solid #514020;color:#aaa;line-height:2}
+footer h2{color:#d7b66c;font:23px Georgia,serif}
+footer a{color:#d7b66c;margin:5px}
+@media(max-width:850px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+.header{padding:15px 4%}
+.logo{font-size:19px}
+.header nav{gap:12px}
+.collection-heading h1{font-size:29px}
+.container{width:94%}
+.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.product-card img{height:165px}
+.product-card h3{font-size:15px}
+.collection-tools input,.collection-tools select{min-width:100%;width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+<a href="index.html" class="logo">JEETU JEWELLERS</a>
+<nav>
+<a href="index.html">Home</a>
+<a href="products.html">Fine Jewellery</a>
+<a href="imitation.html">Artificial Jewellery</a>
+<a href="rates.html">Gold Rates</a>
+<a href="about.html">About</a>
+<a href="contact.html">Contact</a>
+<a href="cart.html">Cart</a>
+</nav>
+</header>
+
+<main class="container">
+
+<section class="collection-heading">
+<small>THE ART OF ELEGANCE</small>
+<h1>Our Fine Jewellery Collection</h1>
+<p>Discover timeless elegance and beautiful craftsmanship.</p>
+</section>
+
+<div class="category-links">
+<a href="products.html?category=gold">Gold</a>
+<a href="products.html?category=silver">Silver</a>
+<a href="products.html?category=diamond">Diamond</a>
+<a href="products.html?category=bridal">Bridal</a>
+</div>
+
+<div class="collection-tools">
+<input type="search" id="productSearch" placeholder="Search jewellery...">
+<select id="categoryFilter">
+<option value="all">All Categories</option>
+<option value="gold">Gold</option>
+<option value="silver">Silver</option>
+<option value="diamond">Diamond</option>
+<option value="bridal">Bridal</option>
+</select>
+<select id="sortProducts">
+<option value="default">Sort By</option>
+<option value="low">Price: Low to High</option>
+<option value="high">Price: High to Low</option>
+</select>
+</div>
+
+<div class="result-count" id="resultCount">Loading Products...</div>
+<div class="product-grid" id="productsContainer">
+<div class="empty">Loading Jewellery Collection...</div>
+</div>
+
+<section class="imitation-banner">
+<h2>Artificial Jewellery Collection</h2>
+<p>Explore beautiful and affordable designs for every occasion.</p>
+<a href="imitation.html" class="btn">EXPLORE ARTIFICIAL JEWELLERY →</a>
+</section>
+
+</main>
+
+<footer>
+<h2>JEETU JEWELLERS</h2>
+<p>Elegance That Lasts Forever</p>
+<p>
+<a href="products.html">Fine Jewellery</a> |
+<a href="imitation.html">Artificial Jewellery</a>
+</p>
+<p>© 2026 JEETU JEWELLERS. All Rights Reserved.</p>
+</footer>
+
+<script>
+(function(){
+
+const container=document.getElementById("productsContainer");
+const search=document.getElementById("productSearch");
+const category=document.getElementById("categoryFilter");
+const sort=document.getElementById("sortProducts");
+const count=document.getElementById("resultCount");
+
+let allProducts=[];
+
+try{
+allProducts=JSON.parse(localStorage.getItem("jeetuProducts"))||[];
+if(!Array.isArray(allProducts))allProducts=[];
+}catch(e){allProducts=[];}
+
+allProducts=allProducts.filter(function(p){
+return p.type!=="artificial" &&
+String(p.category||"").toLowerCase()!=="artificial";
+});
+
+const params=new URLSearchParams(window.location.search);
+const initialCategory=(params.get("category")||"all").toLowerCase();
+
+if(["gold","silver","diamond","bridal"].includes(initialCategory)){
+category.value=initialCategory;
+}
+
+function renderProducts(){
+
+let list=allProducts.slice();
+
+const term=search.value.toLowerCase().trim();
+const selected=category.value;
+
+if(term){
+list=list.filter(function(p){
+return String(p.name||"").toLowerCase().includes(term) ||
+String(p.category||"").toLowerCase().includes(term) ||
+String(p.description||"").toLowerCase().includes(term);
+});
+}
+
+if(selected!=="all"){
+list=list.filter(function(p){
+return String(p.category||"").toLowerCase()===selected;
+});
+}
+
+if(sort.value==="low"){
+list.sort(function(a,b){return Number(a.price||0)-Number(b.price||0);});
+}
+if(sort.value==="high"){
+list.sort(function(a,b){return Number(b.price||0)-Number(a.price||0);});
+}
+
+container.innerHTML="";
+count.textContent=list.length+" Products Found";
+
+if(list.length===0){
+container.innerHTML='<div class="empty">No Jewellery Products Found.<br>Try another search or category.</div>';
+return;
+}
+
+list.forEach(function(p){
+
+const card=document.createElement("div");
+card.className="product-card";
+
+const photos=Array.isArray(p.images)?p.images:[];
+const photo=photos.length?photos[0]:(p.image||"");
+
+const img=document.createElement("img");
+img.src=photo||"https://placehold.co/500x400/17130d/d7b66c?text=JEETU+JEWELLERS";
+img.alt=p.name||"Jewellery";
+img.onerror=function(){
+this.onerror=null;
+this.src="https://placehold.co/500x400/17130d/d7b66c?text=JEETU+JEWELLERS";
+};
+card.appendChild(img);
+
+const title=document.createElement("h3");
+title.textContent=p.name||"Jewellery";
+card.appendChild(title);
+
+const price=document.createElement("p");
+price.className="price";
+price.textContent=p.price?"₹ "+Number(p.price).toLocaleString("en-IN"):"Price on Enquiry";
+card.appendChild(price);
+
+const cat=document.createElement("p");
+cat.className="category";
+cat.textContent=p.category||"Fine Jewellery";
+card.appendChild(cat);
+
+const link=document.createElement("a");
+link.href="product-details.html?id="+encodeURIComponent(p.id||"");
+link.textContent="VIEW DETAILS →";
+card.appendChild(link);
+
+container.appendChild(card);
+
+});
+
+}
+
+search.addEventListener("input",renderProducts);
+category.addEventListener("change",renderProducts);
+sort.addEventListener("change",renderProducts);
+
+renderProducts();
+
+})();
+</script>
+
+</body>
+</html>

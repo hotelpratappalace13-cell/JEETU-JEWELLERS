@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEETU JEWELLERS | Fine & Artificial Jewellery</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#080808;color:#fff;font-family:Arial,sans-serif}
+a{text-decoration:none;color:inherit}
+.top{background:#c5a15b;color:#111;text-align:center;padding:9px;font-size:10px;letter-spacing:2px}
+header{display:flex;align-items:center;justify-content:space-between;padding:17px 5%;border-bottom:1px solid #3c301a}
+.brand{font-family:Georgia,serif;font-size:23px;color:#d7b66c;letter-spacing:2px}
+.brand small{display:block;font:9px Arial;color:#aaa;text-align:center;letter-spacing:4px;margin-top:5px}
+.icons{display:flex;gap:16px;font-size:20px}
+nav{display:flex;justify-content:center;gap:20px;padding:15px 8px;border-bottom:1px solid #302718;font-size:11px;letter-spacing:1px;flex-wrap:wrap}
+nav a:hover{color:#d7b66c}
+.hero{min-height:520px;background:linear-gradient(90deg,#000e,#0005),url('https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=1400') center/cover;display:flex;align-items:center;padding:40px 8%}
+.hero-content{max-width:520px}
+.eyebrow{color:#d7b66c;letter-spacing:4px;font-size:11px}
+.hero h1{font:48px Georgia,serif;line-height:1.2;margin:20px 0}
+.hero p{color:#ddd;line-height:1.8;font-size:14px}
+.btn{display:inline-block;background:#d7b66c;color:#111;padding:15px 26px;margin-top:25px;font-size:11px;font-weight:bold;letter-spacing:2px}
+.section{padding:55px 6%;text-align:center}
+.section h2{font:32px Georgia,serif;margin:12px 0 30px}
+.gold{color:#d7b66c;font-size:11px;letter-spacing:4px}
+.categories{display:grid;grid-template-columns:repeat(5,1fr);gap:15px}
+.cat{position:relative;overflow:hidden;background:#17130d}
+.cat img{width:100%;height:230px;object-fit:cover;display:block;transition:.3s}
+.cat:hover img{transform:scale(1.05)}
+.cat h3{padding:15px;color:#e0c27e;font:18px Georgia,serif}
+.rates{background:#17130d;border-top:1px solid #514020;border-bottom:1px solid #514020}
+.ratecards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.rate{padding:20px 8px;border:1px solid #69532b;background:#0c0c0c}
+.rate b{display:block;color:#d7b66c;font-size:19px;margin:10px}
+.rate span{font-size:12px;color:#aaa}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.product{background:#151515;border:1px solid #302719;text-align:left;overflow:hidden}
+.product img{width:100%;height:210px;object-fit:cover;display:block}
+.product h3{padding:12px 12px 5px;font:17px Georgia,serif}
+.product p{padding:5px 12px;color:#d7b66c;font-size:13px}
+.product a{display:block;padding:12px;color:#d7b66c;font-size:11px}
+.empty{color:#aaa;padding:30px;border:1px solid #514020;grid-column:1/-1;line-height:1.8}
+.product-count{color:#aaa;font-size:12px;margin-top:-15px;margin-bottom:25px}
+.banner{padding:65px 20px;text-align:center;background:linear-gradient(#0009,#000b),url('https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=1200') center/cover}
+.banner h2{font:35px Georgia,serif;color:#e2c47f}
+footer{text-align:center;padding:40px 15px;border-top:1px solid #514020;color:#aaa}
+footer .brand{margin-bottom:15px}
+footer a{color:#d7b66c;margin:10px;font-size:12px}
+@media(max-width:850px){
+.categories{grid-template-columns:repeat(3,1fr)}
+.products{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:650px){
+header{padding:15px 4%}
+.brand{font-size:19px}
+nav{gap:14px;font-size:10px}
+.hero{min-height:430px;background-position:60% center}
+.hero h1{font-size:38px}
+.categories{grid-template-columns:repeat(2,1fr)}
+.cat img{height:180px}
+.ratecards{grid-template-columns:repeat(2,1fr)}
+.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.product img{height:170px}
+.product h3{font-size:15px}
+.section{padding:40px 4%}
+}
+</style>
+</head>
+
+<body>
+
+<div class="top">EXCLUSIVE COLLECTIONS • ELEGANCE • TRUST • TRADITION</div>
+
+<header>
+<a href="index.html" class="brand">
+JEETU JEWELLERS
+<small>THE ART OF ELEGANCE</small>
+</a>
+<div class="icons">
+<a href="wishlist.html">♡</a>
+<a href="cart.html">🛍</a>
+<a href="login.html">♙</a>
+</div>
+</header>
+
+<nav>
+<a href="index.html">HOME</a>
+<a href="products.html">FINE JEWELLERY</a>
+<a href="imitation.html">ARTIFICIAL JEWELLERY</a>
+<a href="products.html?category=gold">GOLD</a>
+<a href="products.html?category=diamond">DIAMOND</a>
+<a href="products.html?category=silver">SILVER</a>
+<a href="rates.html">GOLD RATE</a>
+<a href="contact.html">CONTACT</a>
+</nav>
+
+<section class="hero">
+<div class="hero-content">
+<div class="eyebrow">BEAUTY THAT LASTS FOREVER</div>
+<h1>Every Jewel<br>Has A Story</h1>
+<p>Discover the beauty of timeless jewellery. Explore our exclusive fine and artificial collections crafted for your special moments.</p>
+<a href="#allProducts" class="btn">EXPLORE COLLECTION ↓</a>
+</div>
+</section>
+
+<section class="section">
+<div class="gold">DISCOVER YOUR STYLE</div>
+<h2>Shop By Category</h2>
+
+<div class="categories">
+<a class="cat" href="products.html?category=gold">
+<img src="https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=600" alt="Gold Jewellery">
+<h3>Gold Jewellery</h3>
+</a>
+
+<a class="cat" href="products.html?category=diamond">
+<img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600" alt="Diamond Jewellery">
+<h3>Diamond Jewellery</h3>
+</a>
+
+<a class="cat" href="products.html?category=silver">
+<img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600" alt="Silver Jewellery">
+<h3>Silver Jewellery</h3>
+</a>
+
+<a class="cat" href="products.html?category=bridal">
+<img src="https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=600" alt="Bridal Jewellery">
+<h3>Bridal Collection</h3>
+</a>
+
+<a class="cat" href="imitation.html">
+<img src="https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=600" alt="Artificial Jewellery">
+<h3>Artificial Jewellery</h3>
+</a>
+</div>
+</section>
+
+<section class="section rates">
+<div class="gold">MARKET UPDATES</div>
+<h2>Gold & Silver Rates</h2>
+
+<div class="ratecards">
+<div class="rate"><span>24K GOLD</span><b>₹ --</b><span>Per Gram</span></div>
+<div class="rate"><span>22K GOLD</span><b>₹ --</b><span>Per Gram</span></div>
+<div class="rate"><span>18K GOLD</span><b>₹ --</b><span>Per Gram</span></div>
+<div class="rate"><span>SILVER</span><b>₹ --</b><span>Per Gram</span></div>
+</div>
+
+<a href="rates.html" class="btn">VIEW RATE HISTORY & GRAPH</a>
+</section>
+
+<!-- ALL PRODUCTS SECTION -->
+<section class="section" id="allProducts">
+<div class="gold">OUR EXCLUSIVE COLLECTION</div>
+<h2>All Jewellery Products</h2>
+<p class="product-count" id="homeProductCount">Loading Products...</p>
+
+<div class="products" id="allHomeProducts">
+<div class="empty">Loading Jewellery Collection...</div>
+</div>
+
+<a href="products.html" class="btn">OPEN FULL COLLECTION</a>
+</section>
+
+<section class="banner">
+<div class="gold">CELEBRATE EVERY MOMENT</div>
+<h2>Elegance Is Always In Style</h2>
+<a href="#allProducts" class="btn">DISCOVER MORE</a>
+</section>
+
+<section class="section">
+<div class="gold">WE ARE HERE FOR YOU</div>
+<h2>Experience The Difference</h2>
+<p style="color:#aaa;line-height:2">
+JEETU JEWELLERS<br>
+Where elegance meets tradition.
+</p>
+<a href="contact.html" class="btn">CONTACT OUR STORE</a>
+</section>
+
+<footer>
+<div class="brand">JEETU JEWELLERS</div>
+<p>The Art Of Elegance</p>
+<br>
+<a href="about.html">ABOUT US</a>
+<a href="contact.html">CONTACT</a>
+<a href="products.html">FINE JEWELLERY</a>
+<a href="imitation.html">ARTIFICIAL JEWELLERY</a>
+<a href="rates.html">GOLD RATE</a>
+<p style="margin-top:25px">© 2026 JEETU JEWELLERS. All Rights Reserved.</p>
+</footer>
+
+<script>
+function loadAllHomeProducts(){
+  const box = document.getElementById("allHomeProducts");
+  const count = document.getElementById("homeProductCount");
+
+  let products = [];
+
+  try{
+    const saved = localStorage.getItem("jeetuProducts");
+    products = saved ? JSON.parse(saved) : [];
+    if(!Array.isArray(products)) products = [];
+  }catch(error){
+    products = [];
+  }
+
+  box.innerHTML = "";
+
+  if(products.length === 0){
+    count.textContent = "0 Products";
+    box.innerHTML =
+      '<div class="empty">No Products Added Yet.<br>Owner can add Jewellery from the Admin Panel.</div>';
+    return;
+  }
+
+  count.textContent = products.length + " Products Available";
+
+  products.forEach(function(p){
+    const card = document.createElement("div");
+    card.className = "product";
+
+    const photos = Array.isArray(p.images) ? p.images : [];
+    const photo = photos.length ? photos[0] : (p.image || "");
+
+    const img = document.createElement("img");
+    img.src = photo || "https://placehold.co/500x400/17130d/d7b66c?text=JEETU+JEWELLERS";
+    img.alt = p.name || "Jewellery";
+    img.onerror = function(){
+      this.onerror = null;
+      this.src = "https://placehold.co/500x400/17130d/d7b66c?text=JEETU+JEWELLERS";
+    };
+    card.appendChild(img);
+
+    const name = document.createElement("h3");
+    name.textContent = p.name || "Jewellery";
+    card.appendChild(name);
+
+    const price = document.createElement("p");
+    price.textContent = p.price
+      ? "₹ " + Number(p.price).toLocaleString("en-IN")
+      : "Price on Enquiry";
+    card.appendChild(price);
+
+    const category = document.createElement("p");
+    category.style.color = "#aaa";
+    category.style.fontSize = "11px";
+    category.textContent = p.category || p.type || "Jewellery";
+    card.appendChild(category);
+
+    const link = document.createElement("a");
+    link.href = "product-details.html?id=" + encodeURIComponent(p.id || "");
+    link.textContent = "VIEW DETAILS →";
+    card.appendChild(link);
+
+    box.appendChild(card);
+  });
+}
+
+loadAllHomeProducts();
+window.addEventListener("pageshow", loadAllHomeProducts);
+</script>
+
+</body>
+</html>

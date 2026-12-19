@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Dashboard | JEETU JEWELLERS</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f5f2eb;
+      font-family: Arial, sans-serif;
+    }
+
+    .admin-header {
+      background: #17130e;
+      color: white;
+      padding: 18px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .admin-header h2 {
+      color: #c69b45;
+      margin: 0;
+    }
+
+    .admin-header a {
+      color: white;
+      text-decoration: none;
+    }
+
+    .login-screen {
+      min-height: 85vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 25px;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 400px;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 8px 30px #00000012;
+    }
+
+    .login-box h2 {
+      color: #a77a30;
+      margin-top: 0;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 14px;
+      margin: 15px 0;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 17px;
+    }
+
+    .gold-button {
+      background: #c69b45;
+      color: #17130e;
+      border: 0;
+      padding: 13px 20px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .login-error {
+      color: #b00020;
+      font-size: 13px;
+    }
+
+    #adminDashboard {
+      display: none;
+    }
+
+    .admin-heading {
+      margin-bottom: 25px;
+    }
+
+    .admin-heading h1 {
+      font-size: 30px;
+      margin-bottom: 7px;
+    }
+
+    .admin-heading p {
+      color: #777;
+    }
+
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .admin-stat {
+      background: white;
+      padding: 22px;
+      border-radius: 8px;
+      border-left: 4px solid #c69b45;
+      box-shadow: 0 4px 15px #00000008;
+    }
+
+    .admin-stat h3 {
+      color: #777;
+      font-size: 13px;
+      font-weight: normal;
+    }
+
+    .admin-stat p {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 0;
+    }
+
+    .admin-menu {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 30px;
+    }
+
+    .admin-menu a {
+      background: white;
+      padding: 22px;
+      border-radius: 8px;
+      border-bottom: 3px solid #c69b45;
+      text-decoration: none;
+      color: #17130e;
+    }
+
+    .admin-menu h3 {
+      margin-top: 0;
+      font-size: 17px;
+    }
+
+    .admin-menu p {
+      color: #777;
+      font-size: 13px;
+      margin-bottom: 0;
+    }
+
+    .admin-notice {
+      margin-top: 25px;
+      padding: 16px;
+      background: #fff8e8;
+      border: 1px solid #e7d4a8;
+      border-radius: 7px;
+      color: #6f5422;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .logout-button {
+      background: transparent;
+      color: white;
+      border: 1px solid #c69b45;
+      padding: 9px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      background: #17130e;
+      color: white;
+      margin-top: 40px;
+    }
+
+    footer h2 {
+      color: #c69b45;
+    }
+
+    @media(max-width: 800px) {
+      .admin-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .admin-menu {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(max-width: 500px) {
+      .admin-menu {
+        grid-template-columns: 1fr;
+      }
+
+      .admin-heading h1 {
+        font-size: 25px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="admin-header">
+    <h2>JEETU JEWELLERS</h2>
+    <div style="display:flex;gap:15px;align-items:center">
+      <a href="index.html">View Website</a>
+      <button class="logout-button" id="logoutButton" style="display:none">
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- OWNER LOGIN -->
+
+  <section class="login-screen" id="loginScreen">
+    <div class="login-box">
+      <h2>Owner Login</h2>
+      <p>JEETU JEWELLERS</p>
+
+      <form id="ownerLoginForm">
+        <input
+          type="password"
+          id="ownerPin"
+          placeholder="Enter Demo PIN"
+          inputmode="numeric"
+          required
+        >
+        <button class="gold-button" type="submit">
+          Login to Dashboard
+        </button>
+      </form>
+
+      <p class="login-error" id="loginError"></p>
+
+      <p style="font-size:12px;color:#888">
+        Demo PIN: 2580
+      </p>
+    </div>
+  </section>
+
+  <!-- OWNER DASHBOARD -->
+
+  <main class="container section" id="adminDashboard">
+
+    <div class="admin-heading">
+      <h1>Owner Dashboard</h1>
+      <p>Premium Jewellery Management Panel</p>
+    </div>
+
+    <section class="admin-stats">
+
+      <div class="admin-stat">
+        <h3>Total Products</h3>
+        <p id="totalProducts">0</p>
+      </div>
+
+      <div class="admin-stat">
+        <h3>Total Orders</h3>
+        <p id="totalOrders">0</p>
+      </div>
+
+      <div class="admin-stat">
+        <h3>Total Revenue</h3>
+        <p id="totalRevenue">₹0</p>
+      </div>
+
+      <div class="admin-stat">
+        <h3>Available Stock</h3>
+        <p id="availableStock">0</p>
+      </div>
+
+    </section>
+
+    <section class="admin-menu">
+
+      <a href="#adminManagement">
+        <h3>Manage Products</h3>
+        <p>Add, edit and delete jewellery products.</p>
+      </a>
+
+      <a href="#adminManagement">
+        <h3>Artificial Jewellery</h3>
+        <p>Manage imitation jewellery separately.</p>
+      </a>
+
+      <a href="#adminManagement">
+        <h3>Gold & Silver Rates</h3>
+        <p>Update daily precious metal rates.</p>
+      </a>
+
+      <a href="#adminManagement">
+        <h3>Stock Management</h3>
+        <p>Manage product stock and availability.</p>
+      </a>
+
+      <a href="my-orders.html">
+        <h3>Customer Orders</h3>
+        <p>Open the current customer order page.</p>
+      </a>
+
+      <a href="contact.html">
+        <h3>Customer Enquiries</h3>
+        <p>Open the customer contact page.</p>
+      </a>
+
+      <a href="rates.html">
+        <h3>View Market Rates</h3>
+        <p>See published gold and silver rates.</p>
+      </a>
+
+      <a href="index.html">
+        <h3>Visit Store</h3>
+        <p>Open the customer shopping website.</p>
+      </a>
+
+    </section>
+
+    <div class="admin-notice">
+      <strong>Demo Mode:</strong>
+      फिलहाल यह Dashboard इसी ब्राउज़र के Local Storage पर काम करेगा।
+      यह PIN केवल सामान्य Demo Lock है, असली सुरक्षा नहीं।
+      वास्तविक Owner Authentication और Online Data Security
+      Apps Script Backend में जोड़ी जाएगी।
+    </div>
+
+    <!-- ADMIN.JS MANAGEMENT SECTION WILL LOAD HERE -->
+
+  </main>
+
+  <footer>
+    <h2>JEETU JEWELLERS</h2>
+    <p>Premium Owner Dashboard</p>
+    <p>© 2026 JEETU JEWELLERS. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    const DEMO_PIN = "2580";
+
+    const loginScreen = document.getElementById("loginScreen");
+    const dashboard = document.getElementById("adminDashboard");
+    const logoutButton = document.getElementById("logoutButton");
+    const loginForm = document.getElementById("ownerLoginForm");
+    const loginError = document.getElementById("loginError");
+
+    function showDashboard() {
+      loginScreen.style.display = "none";
+      dashboard.style.display = "block";
+      logoutButton.style.display = "inline-block";
+    }
+
+    loginForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const pin = document.getElementById("ownerPin").value;
+
+      if (pin === DEMO_PIN) {
+        sessionStorage.setItem("jeetuDemoLogin", "yes");
+        loginError.textContent = "";
+        showDashboard();
+        if (window.JeetuAdmin) {
+          window.JeetuAdmin.updateDashboard();
+          window.JeetuAdmin.showProducts();
+        }
+      } else {
+        loginError.textContent = "Incorrect PIN. Please try again.";
+      }
+    });
+
+    logoutButton.addEventListener("click", function() {
+      sessionStorage.removeItem("jeetuDemoLogin");
+      dashboard.style.display = "none";
+      loginScreen.style.display = "flex";
+      logoutButton.style.display = "none";
+      document.getElementById("ownerPin").value = "";
+    });
+
+    if (sessionStorage.getItem("jeetuDemoLogin") === "yes") {
+      showDashboard();
+    }
+  </script>
+
+  <script src="admin.js"></script>
+
+</body>
+</html>

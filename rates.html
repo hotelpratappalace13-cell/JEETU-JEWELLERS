@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gold & Silver Rates | JEETU JEWELLERS</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.rates-hero{
+background:#17130e;color:white;text-align:center;padding:55px 15px;
+}
+.rates-hero h1{
+font-family:'Playfair Display',serif;color:#c69b45;font-size:38px;
+}
+.rates-hero p{color:#ddd2c1;margin-top:10px}
+.rates-grid{
+display:grid;grid-template-columns:repeat(4,1fr);
+gap:18px;margin-top:30px;
+}
+.rate-card{
+background:#17130e;color:white;padding:28px 15px;
+border:1px solid #c69b45;border-radius:7px;text-align:center;
+}
+.rate-card h3{font-size:20px;margin-bottom:12px}
+.rate-card .amount{
+font-size:25px;font-weight:700;color:#c69b45;
+overflow-wrap:anywhere;
+}
+.rate-card small{display:block;color:#ddd2c1;margin-top:8px}
+.rate-note{
+text-align:center;color:#777;margin:28px auto;
+font-size:13px;line-height:1.7;max-width:750px;
+}
+.rate-panel{
+background:white;padding:25px;margin-top:30px;border-radius:8px;
+box-shadow:0 5px 20px rgba(0,0,0,.05);
+}
+.rate-panel h2{
+font-family:'Playfair Display',serif;margin-bottom:15px;
+}
+.rate-date{color:#777;font-size:13px;margin-bottom:20px}
+.history-table{
+width:100%;border-collapse:collapse;min-width:550px;
+}
+.history-table th,.history-table td{
+padding:12px;text-align:center;border-bottom:1px solid #eee;
+}
+.history-table th{background:#17130e;color:#c69b45}
+.table-scroll{overflow-x:auto}
+.chart-wrap{margin-top:20px}
+#rateChart{
+width:100%;height:260px;display:block;
+}
+.no-history{
+text-align:center;padding:20px;color:#777;
+}
+@media(max-width:700px){
+.rates-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+.rates-hero h1{font-size:30px}
+.rate-card{padding:22px 10px}
+.rate-card .amount{font-size:20px}
+.rate-panel{padding:17px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+<a href="index.html" class="logo">JEETU JEWELLERS</a>
+<nav>
+<a href="index.html">Home</a>
+<a href="products.html">Products</a>
+<a href="my-orders.html">My Orders</a>
+<a href="cart.html">Cart</a>
+</nav>
+</header>
+
+<section class="rates-hero">
+<h1>Gold & Silver Rates</h1>
+<p>Know the latest metal rates at JEETU JEWELLERS.</p>
+</section>
+
+<main class="container section">
+
+<div class="section-title">
+<h2>Today's Metal Rates</h2>
+<p>Indicative rates per gram</p>
+</div>
+
+<div class="rates-grid">
+
+<div class="rate-card">
+<h3>24K Gold</h3>
+<div class="amount" id="rate24">₹ --</div>
+<small>Per Gram</small>
+</div>
+
+<div class="rate-card">
+<h3>22K Gold</h3>
+<div class="amount" id="rate22">₹ --</div>
+<small>Per Gram</small>
+</div>
+
+<div class="rate-card">
+<h3>18K Gold</h3>
+<div class="amount" id="rate18">₹ --</div>
+<small>Per Gram</small>
+</div>
+
+<div class="rate-card">
+<h3>Silver</h3>
+<div class="amount" id="rateSilver">₹ --</div>
+<small>Per Gram</small>
+</div>
+
+</div>
+
+<p class="rate-note">
+Rates are entered by the store owner and may not represent live market prices.
+Final jewellery prices may vary due to making charges, GST and other applicable charges.
+</p>
+
+<section class="rate-panel">
+<h2>Rate History & Graph</h2>
+<p class="rate-date" id="lastUpdated">Last Updated: Not available</p>
+
+<div class="chart-wrap">
+<canvas id="rateChart"></canvas>
+</div>
+
+<p class="rate-note">
+The graph shows available saved rate history on this device.
+</p>
+</section>
+
+<section class="rate-panel">
+<h2>Previous Rate Records</h2>
+<div class="table-scroll">
+<table class="history-table">
+<thead>
+<tr>
+<th>Date</th>
+<th>24K Gold</th>
+<th>22K Gold</th>
+<th>18K Gold</th>
+<th>Silver</th>
+</tr>
+</thead>
+<tbody id="historyBody"></tbody>
+</table>
+</div>
+<div id="noHistory" class="no-history" style="display:none">
+No rate history available yet. Owner can update rates from the Admin Panel.
+</div>
+</section>
+
+</main>
+
+<footer>
+<h2>JEETU JEWELLERS</h2>
+<p>Elegance • Trust • Tradition</p>
+<p>Premium Gold, Silver & Diamond Jewellery</p>
+<div class="footer-bottom">
+© 2026 JEETU JEWELLERS. All Rights Reserved.
+</div>
+</footer>
+
+<script>
+function readRates(){
+try{
+return JSON.parse(localStorage.getItem("jeetuRates")) || {};
+}catch(e){
+return {};
+}
+}
+
+function formatRate(value){
+const number=Number(value);
+return Number.isFinite(number)&&number>0
+?"₹ "+number.toLocaleString("en-IN")
+:"₹ --";
+}
+
+function getRate(data,keys){
+for(const key of keys){
+if(data[key]!==undefined && data[key]!==null && data[key]!==""){
+return data[key];
+}
+}
+return "";
+}
+
+function loadRates(){
+
+const data=readRates();
+
+const r24=getRate(data,["rate24","gold24","24k","gold24k"]);
+const r22=getRate(data,["rate22","gold22","22k","gold22k"]);
+const r18=getRate(data,["rate18","gold18","18k","gold18k"]);
+const silver=getRate(data,["silver","silverRate","rateSilver"]);
+
+document.getElementById("rate24").textContent=formatRate(r24);
+document.getElementById("rate22").textContent=formatRate(r22);
+document.getElementById("rate18").textContent=formatRate(r18);
+document.getElementById("rateSilver").textContent=formatRate(silver);
+
+const updated=data.updatedAt||data.date||data.lastUpdated;
+
+if(updated){
+const d=new Date(updated);
+document.getElementById("lastUpdated").textContent=
+"Last Updated: "+(isNaN(d.getTime())?updated:d.toLocaleString("en-IN"));
+}
+
+let history=Array.isArray(data.history)?data.history:[];
+if(!history.length && (r24||r22||r18||silver)){
+history=[{
+date:updated||"Current",
+rate24:r24,rate22:r22,rate18:r18,silver:silver
+}];
+}
+
+const tbody=document.getElementById("historyBody");
+const noHistory=document.getElementById("noHistory");
+
+if(!history.length){
+tbody.innerHTML="";
+noHistory.style.display="block";
+}else{
+noHistory.style.display="none";
+
+tbody.innerHTML=history.slice().reverse().map(item=>`
+<tr>
+<td>${escapeHTML(item.date||"")}</td>
+<td>${formatRate(getRate(item,["rate24","gold24","24k"]))}</td>
+<td>${formatRate(getRate(item,["rate22","gold22","22k"]))}</td>
+<td>${formatRate(getRate(item,["rate18","gold18","18k"]))}</td>
+<td>${formatRate(getRate(item,["silver","silverRate"]))}</td>
+</tr>
+`).join("");
+}
+
+drawChart(history);
+}
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function drawChart(history){
+
+const canvas=document.getElementById("rateChart");
+const ctx=canvas.getContext("2d");
+const width=canvas.clientWidth||300;
+const height=260;
+const ratio=window.devicePixelRatio||1;
+
+canvas.width=width*ratio;
+canvas.height=height*ratio;
+ctx.scale(ratio,ratio);
+ctx.clearRect(0,0,width,height);
+
+const values=history.slice(-10).map(item=>({
+gold:Number(getRate(item,["rate24","gold24","24k"]))||0,
+silver:Number(getRate(item,["silver","silverRate"]))||0
+})).filter(item=>item.gold>0||item.silver>0);
+
+if(!values.length){
+ctx.fillStyle="#777";
+ctx.font="14px Arial";
+ctx.textAlign="center";
+ctx.fillText("Rate history will appear here",width/2,height/2);
+return;
+}
+
+const max=Math.max(...values.map(v=>Math.max(v.gold,v.silver)));
+const left=35,right=12,top=20,bottom=30;
+const chartHeight=height-top-bottom;
+const chartWidth=width-left-right;
+
+ctx.strokeStyle="#e5dfd3";
+ctx.lineWidth=1;
+
+for(let i=0;i<=4;i++){
+const y=top+(chartHeight/4)*i;
+ctx.beginPath();
+ctx.moveTo(left,y);
+ctx.lineTo(width-right,y);
+ctx.stroke();
+}
+
+function plot(key){
+ctx.beginPath();
+let started=false;
+
+values.forEach((v,i)=>{
+const x=left+(values.length===1?chartWidth/2:(chartWidth/(values.length-1))*i);
+const y=top+chartHeight-(v[key]/max)*chartHeight;
+
+if(!started){ctx.moveTo(x,y);started=true}
+else{ctx.lineTo(x,y)}
+});
+
+ctx.strokeStyle=key==="gold"?"#b8862b":"#777";
+ctx.lineWidth=2.5;
+ctx.stroke();
+}
+
+plot("gold");
+plot("silver");
+
+ctx.font="12px Arial";
+ctx.fillStyle="#b8862b";
+ctx.fillText("24K Gold",left,13);
+ctx.fillStyle="#777";
+ctx.fillText("Silver",left+75,13);
+}
+
+loadRates();
+window.addEventListener("resize",()=>drawChart(
+(Array.isArray(readRates().history)?readRates().history:[])
+));
+</script>
+
+</body>
+</html>

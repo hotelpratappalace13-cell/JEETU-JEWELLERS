@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artificial Jewellery | JEETU JEWELLERS</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .imitation-hero {
+      text-align: center;
+      padding: 55px 15px;
+      background: linear-gradient(135deg,#21180e,#49351d);
+      color: #fff;
+      margin-bottom: 30px;
+      border: 1px solid #b58a3b;
+    }
+    .imitation-hero h1 {
+      font-family: 'Playfair Display',serif;
+      font-size: 36px;
+      color: #e5c47b;
+    }
+    .imitation-hero p {
+      color: #eee0c2;
+      margin-top: 12px;
+    }
+    .imitation-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 25px 0;
+    }
+    .imitation-tools input,
+    .imitation-tools select {
+      flex: 1;
+      min-width: 150px;
+      padding: 13px;
+      border: 1px solid #b58a3b;
+      border-radius: 5px;
+      background: #fff;
+      color: #332719;
+    }
+    .imitation-categories {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 25px 0;
+    }
+    .imitation-categories button {
+      padding: 10px 17px;
+      border: 1px solid #b58a3b;
+      border-radius: 25px;
+      background: transparent;
+      color: #8b6829;
+      cursor: pointer;
+    }
+    .imitation-categories button.active,
+    .imitation-categories button:hover {
+      background: #8b6829;
+      color: white;
+    }
+    .imitation-info {
+      text-align: center;
+      background: #faf7ef;
+      padding: 30px 15px;
+      border: 1px solid #eee3d0;
+      margin-bottom: 30px;
+    }
+    .imitation-info h2 {
+      font-family: 'Playfair Display',serif;
+      margin-bottom: 12px;
+    }
+    .imitation-info p { color: #777; }
+    .imitation-count {
+      margin: 15px 0;
+      color: #8b6829;
+      font-weight: bold;
+    }
+    .imitation-card {
+      background: #fff;
+      border: 1px solid #eee3d0;
+      border-radius: 8px;
+      overflow: hidden;
+      padding-bottom: 15px;
+      text-align: center;
+    }
+    .imitation-card img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      background: #f5efe3;
+    }
+    .imitation-card h3 {
+      margin: 12px 8px 5px;
+      color: #332719;
+    }
+    .imitation-card p {
+      color: #8b6829;
+      margin: 5px;
+    }
+    .imitation-card a {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 9px 18px;
+      background: #8b6829;
+      color: white;
+      border-radius: 4px;
+    }
+    .imitation-empty {
+      text-align: center;
+      padding: 35px 15px;
+      color: #777;
+      grid-column: 1/-1;
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <div class="logo">
+      <a href="index.html">JEETU JEWELLERS</a>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="products.html">Fine Jewellery</a>
+      <a href="imitation.html">Artificial Jewellery</a>
+      <a href="rates.html">Gold Rates</a>
+      <a href="cart.html">Cart</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container section">
+
+  <section class="imitation-hero">
+    <h1>Artificial Jewellery Collection</h1>
+    <p>Beautiful Designs. Elegant Style. Affordable Luxury.</p>
+  </section>
+
+  <div class="imitation-categories">
+    <button class="active" onclick="filterCategory('all',this)">All</button>
+    <button onclick="filterCategory('necklace',this)">Necklaces</button>
+    <button onclick="filterCategory('earring',this)">Earrings</button>
+    <button onclick="filterCategory('bangle',this)">Bangles</button>
+    <button onclick="filterCategory('ring',this)">Rings</button>
+    <button onclick="filterCategory('bridal',this)">Bridal Sets</button>
+  </div>
+
+  <div class="imitation-tools">
+    <input
+      type="search"
+      id="imitationSearch"
+      placeholder="Search artificial jewellery..."
+      oninput="renderImitation()"
+    >
+
+    <select id="imitationSort" onchange="renderImitation()">
+      <option value="default">Sort: Default</option>
+      <option value="low">Price: Low to High</option>
+      <option value="high">Price: High to Low</option>
+    </select>
+  </div>
+
+  <div class="imitation-count" id="imitationCount"></div>
+
+  <section class="imitation-info">
+    <h2>Discover Our Collection</h2>
+    <p>Explore beautiful artificial jewellery designs for weddings, celebrations and everyday occasions.</p>
+  </section>
+
+  <div id="imitationProducts" class="product-grid"></div>
+
+</main>
+
+<footer>
+  <h2>JEETU JEWELLERS</h2>
+  <p>Elegance That Lasts Forever</p>
+  <div class="footer-bottom">
+    © 2026 JEETU JEWELLERS. All Rights Reserved.
+  </div>
+</footer>
+
+<script>
+let imitationCategory = "all";
+
+function getImitationProducts() {
+  try {
+    const data = JSON.parse(localStorage.getItem("jeetuProducts")) || [];
+    return data.filter(p => {
+      const type = String(p.type || p.productType || p.jewelleryType || "").toLowerCase();
+      const category = String(p.category || p.productCategory || "").toLowerCase();
+
+      return type.includes("artificial") ||
+             type.includes("imitation") ||
+             category.includes("artificial") ||
+             category.includes("imitation");
+    });
+  } catch (error) {
+    return [];
+  }
+}
+
+function filterCategory(category, button) {
+  imitationCategory = category;
+
+  document.querySelectorAll(".imitation-categories button")
+    .forEach(btn => btn.classList.remove("active"));
+
+  button.classList.add("active");
+  renderImitation();
+}
+
+function renderImitation() {
+  const container = document.getElementById("imitationProducts");
+  const search = document.getElementById("imitationSearch").value.toLowerCase();
+  const sort = document.getElementById("imitationSort").value;
+
+  let products = getImitationProducts();
+
+  products = products.filter(p => {
+    const name = String(p.name || p.productName || "").toLowerCase();
+    const category = String(p.category || p.productCategory || "").toLowerCase();
+    const description = String(p.description || "").toLowerCase();
+
+    const matchesSearch =
+      name.includes(search) ||
+      category.includes(search) ||
+      description.includes(search);
+
+    const matchesCategory =
+      imitationCategory === "all" ||
+      category.includes(imitationCategory);
+
+    return matchesSearch && matchesCategory;
+  });
+
+  if (sort === "low") {
+    products.sort((a,b) => Number(a.price || 0) - Number(b.price || 0));
+  } else if (sort === "high") {
+    products.sort((a,b) => Number(b.price || 0) - Number(a.price || 0));
+  }
+
+  document.getElementById("imitationCount").textContent =
+    products.length + " Artificial Jewellery Products";
+
+  if (!products.length) {
+    container.innerHTML = `
+      <div class="imitation-empty">
+        <h3>No Products Found</h3>
+        <p>Artificial Jewellery products added by the owner will appear here.</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = products.map(p => {
+    const name = p.name || p.productName || "Jewellery";
+    const price = Number(p.price || 0);
+    const images = Array.isArray(p.images) && p.images.length
+      ? p.images
+      : [p.image || ""];
+
+    const image = images[0] || "";
+
+    return `
+      <div class="imitation-card">
+        <img
+          src="${image}"
+          alt="${name}"
+          onerror="this.style.display='none'"
+        >
+        <h3>${name}</h3>
+        <p>₹${price.toLocaleString("en-IN")}</p>
+        <a href="product-details.html?id=${encodeURIComponent(p.id || "")}">
+          View Details
+        </a>
+      </div>`;
+  }).join("");
+}
+
+renderImitation();
+</script>
+
+</body>
+</html>

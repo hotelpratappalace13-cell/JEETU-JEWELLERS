@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Wishlist | JEETU JEWELLERS</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .wishlist-hero {
+      background: linear-gradient(135deg,#17130e,#49351d);
+      color: white;
+      text-align: center;
+      padding: 50px 15px;
+      border-bottom: 2px solid #b58a3b;
+    }
+    .wishlist-hero h1 {
+      font-family: 'Playfair Display',serif;
+      color: #c69b45;
+      font-size: 38px;
+    }
+    .wishlist-empty {
+      text-align: center;
+      padding: 65px 15px;
+      background: white;
+      border-radius: 8px;
+      margin-top: 30px;
+    }
+    .wishlist-empty .heart {
+      font-size: 55px;
+      color: #c69b45;
+    }
+    .wishlist-empty h2 {
+      font-family: 'Playfair Display',serif;
+      margin: 15px 0;
+    }
+    .wishlist-empty p {
+      color: #777;
+      margin-bottom: 22px;
+    }
+    .wishlist-grid {
+      display: grid;
+      grid-template-columns: repeat(3,minmax(0,1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+    .wishlist-card {
+      background: white;
+      border: 1px solid #eee3d0;
+      border-radius: 7px;
+      overflow: hidden;
+      text-align: center;
+      padding-bottom: 15px;
+    }
+    .wishlist-card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      background: #f5f0e6;
+    }
+    .wishlist-card h3 {
+      margin: 12px 5px 7px;
+      color: #332719;
+    }
+    .wishlist-price {
+      color: #98712e;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+    .wishlist-card a,
+    .wishlist-card button {
+      display: inline-block;
+      padding: 9px 12px;
+      margin: 4px;
+      border: 1px solid #b58a3b;
+      background: #b58a3b;
+      color: white;
+      cursor: pointer;
+      text-decoration: none;
+      font: inherit;
+      font-size: 13px;
+    }
+    .wishlist-card .remove-wishlist {
+      background: white;
+      color: #9b3030;
+      border-color: #9b3030;
+    }
+    @media(max-width:650px) {
+      .wishlist-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .wishlist-hero h1 { font-size: 30px; }
+      .wishlist-card img { height: 165px; }
+    }
+    @media(max-width:380px) {
+      .wishlist-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <div class="logo">
+      <a href="index.html">JEETU JEWELLERS</a>
+    </div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="imitation.html">Artificial</a>
+      <a href="cart.html">Cart</a>
+      <a href="my-orders.html">My Orders</a>
+    </nav>
+  </div>
+</header>
+
+<section class="wishlist-hero">
+  <h1>My Wishlist</h1>
+  <p>Your favourite jewellery, all in one place.</p>
+</section>
+
+<main class="container section">
+
+  <div class="wishlist-empty" id="emptyWishlist">
+    <div class="heart">♡</div>
+    <h2>Your Wishlist Is Empty</h2>
+    <p>Explore our beautiful jewellery collection and save your favourites.</p>
+    <a href="products.html" class="btn">Explore Collection</a>
+  </div>
+
+  <div class="wishlist-grid" id="wishlistProducts"></div>
+
+</main>
+
+<footer>
+  <h2>JEETU JEWELLERS</h2>
+  <p>Elegance • Trust • Tradition</p>
+  <p>Premium Gold, Silver & Diamond Jewellery</p>
+  <div class="footer-bottom">
+    © 2026 JEETU JEWELLERS. All Rights Reserved.
+  </div>
+</footer>
+
+<script>
+const WISHLIST_KEY = "jeetuWishlist";
+const CART_KEY = "jeetuCart";
+
+function readWishlist() {
+  try {
+    return JSON.parse(localStorage.getItem(WISHLIST_KEY)) || [];
+  } catch(e) {
+    return [];
+  }
+}
+
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function money(value) {
+  return "₹" + Number(value || 0).toLocaleString("en-IN");
+}
+
+function renderWishlist() {
+  const wishlist = readWishlist();
+  const emptyBox = document.getElementById("emptyWishlist");
+  const productBox = document.getElementById("wishlistProducts");
+
+  emptyBox.style.display = wishlist.length ? "none" : "block";
+  productBox.innerHTML = "";
+
+  wishlist.forEach((item,index) => {
+    const name = item.name || item.productName || "Jewellery Product";
+    const image = item.image ||
+      (Array.isArray(item.images) ? item.images[0] : "") || "";
+
+    const card = document.createElement("div");
+    card.className = "wishlist-card";
+
+    card.innerHTML = `
+      <img src="${safeText(image)}" alt="${safeText(name)}"
+           onerror="this.style.display='none'">
+
+      <h3>${safeText(name)}</h3>
+
+      <p class="wishlist-price">${money(item.price)}</p>
+
+      <a href="product-details.html?id=${encodeURIComponent(item.id || "")}">
+        View Details
+      </a>
+
+      <button onclick="moveToCart(${index})">
+        Add to Cart
+      </button>
+
+      <button class="remove-wishlist" onclick="removeWishlist(${index})">
+        Remove
+      </button>
+    `;
+
+    productBox.appendChild(card);
+  });
+}
+
+function moveToCart(index) {
+  const wishlist = readWishlist();
+  const item = wishlist[index];
+
+  if (!item) return;
+
+  let cart = [];
+  try {
+    cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+  } catch(e) {}
+
+  const existing = cart.find(p => String(p.id) === String(item.id));
+
+  if (existing) {
+    existing.quantity = Number(existing.quantity || 1) + 1;
+  } else {
+    cart.push({
+      ...item,
+      quantity: 1
+    });
+  }
+
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  alert("Product added to Cart!");
+}
+
+function removeWishlist(index) {
+  const wishlist = readWishlist();
+  wishlist.splice(index,1);
+  localStorage.setItem(WISHLIST_KEY,JSON.stringify(wishlist));
+  renderWishlist();
+}
+
+renderWishlist();
+</script>
+
+</body>
+</html>

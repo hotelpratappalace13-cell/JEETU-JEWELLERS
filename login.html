@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | JEETU JEWELLERS</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.login-hero{
+background:#17130e;color:white;text-align:center;padding:45px 15px;
+}
+.login-hero h1{
+font-family:'Playfair Display',serif;color:#c69b45;font-size:36px;
+}
+.login-container{
+max-width:480px;margin:40px auto;padding:28px;
+background:white;border-radius:8px;
+box-shadow:0 5px 25px rgba(0,0,0,.07);
+}
+.login-tabs{display:flex;gap:10px;margin-bottom:25px}
+.login-tabs button{
+flex:1;padding:12px;border:1px solid #c69b45;
+background:white;color:#17130e;cursor:pointer;border-radius:4px;
+}
+.login-tabs button.active{background:#c69b45;color:#17130e}
+.login-form h2{
+font-family:'Playfair Display',serif;margin-bottom:18px;
+}
+.login-form label{display:block;margin:13px 0 6px;font-weight:600}
+.login-form input{
+width:100%;padding:12px;border:1px solid #ddd;
+border-radius:5px;box-sizing:border-box;font-size:15px;
+}
+.login-form .btn{width:100%;margin-top:18px;cursor:pointer}
+.login-message{
+margin-top:16px;text-align:center;color:#777;
+font-size:13px;line-height:1.6;
+}
+@media(max-width:520px){
+.login-container{margin:25px 15px;padding:22px}
+.login-hero h1{font-size:30px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+<a href="index.html" class="logo">JEETU JEWELLERS</a>
+<nav>
+<a href="index.html">Home</a>
+<a href="products.html">Products</a>
+<a href="cart.html">Cart</a>
+<a href="my-orders.html">My Orders</a>
+</nav>
+</header>
+
+<section class="login-hero">
+<h1>Welcome Back</h1>
+<p>Sign in to your JEETU JEWELLERS account</p>
+</section>
+
+<main class="container">
+
+<div class="login-container">
+
+<div class="login-tabs">
+<button type="button" id="loginTab" class="active"
+onclick="showForm('login')">Login</button>
+
+<button type="button" id="registerTab"
+onclick="showForm('register')">Register</button>
+</div>
+
+<form id="loginForm" class="login-form">
+<h2>Customer Login</h2>
+
+<label>Mobile Number</label>
+<input type="tel" id="loginMobile"
+placeholder="Enter 10-digit mobile number"
+pattern="[0-9]{10}" maxlength="10" required>
+
+<label>Password</label>
+<input type="password" id="loginPassword"
+placeholder="Enter password" required>
+
+<button type="submit" class="btn">Login</button>
+</form>
+
+<form id="registerForm" class="login-form" style="display:none">
+<h2>Create Account</h2>
+
+<label>Full Name</label>
+<input type="text" id="registerName"
+placeholder="Enter your full name" required>
+
+<label>Mobile Number</label>
+<input type="tel" id="registerMobile"
+placeholder="Enter 10-digit mobile number"
+pattern="[0-9]{10}" maxlength="10" required>
+
+<label>Email Address</label>
+<input type="email" id="registerEmail"
+placeholder="Enter email address">
+
+<label>Create Password</label>
+<input type="password" id="registerPassword"
+placeholder="Create password" minlength="8" required>
+
+<label>Confirm Password</label>
+<input type="password" id="confirmPassword"
+placeholder="Confirm password" minlength="8" required>
+
+<button type="submit" class="btn">Create Account</button>
+</form>
+
+<div class="login-message" id="loginMessage">
+Welcome to JEETU JEWELLERS.
+</div>
+
+</div>
+</main>
+
+<footer>
+<h2>JEETU JEWELLERS</h2>
+<p>Elegance • Trust • Tradition</p>
+<p>Premium Gold, Silver & Diamond Jewellery</p>
+<div class="footer-bottom">
+© 2026 JEETU JEWELLERS. All Rights Reserved.
+</div>
+</footer>
+
+<script>
+const CUSTOMER_KEY="jeetuCustomers";
+const SESSION_KEY="jeetuCurrentCustomer";
+
+function getCustomers(){
+try{
+const data=JSON.parse(localStorage.getItem(CUSTOMER_KEY));
+return Array.isArray(data)?data:[];
+}catch(e){
+return [];
+}
+}
+
+function showMessage(message){
+document.getElementById("loginMessage").textContent=message;
+}
+
+function showForm(type){
+const login=type==="login";
+
+document.getElementById("loginForm").style.display=login?"block":"none";
+document.getElementById("registerForm").style.display=login?"none":"block";
+
+document.getElementById("loginTab").classList.toggle("active",login);
+document.getElementById("registerTab").classList.toggle("active",!login);
+
+showMessage(login?
+"Welcome back to JEETU JEWELLERS.":
+"Create your customer account.");
+}
+
+document.getElementById("registerForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+const name=document.getElementById("registerName").value.trim();
+const mobile=document.getElementById("registerMobile").value.trim();
+const email=document.getElementById("registerEmail").value.trim();
+const password=document.getElementById("registerPassword").value;
+const confirm=document.getElementById("confirmPassword").value;
+
+if(password!==confirm){
+showMessage("Passwords do not match.");
+return;
+}
+
+if(!/^[0-9]{10}$/.test(mobile)){
+showMessage("Please enter a valid 10-digit mobile number.");
+return;
+}
+
+const customers=getCustomers();
+
+if(customers.some(c=>c.mobile===mobile)){
+showMessage("This mobile number is already registered. Please login.");
+return;
+}
+
+customers.push({
+name:name,
+mobile:mobile,
+email:email,
+password:password,
+createdAt:new Date().toISOString()
+});
+
+try{
+localStorage.setItem(CUSTOMER_KEY,JSON.stringify(customers));
+showMessage("Account created successfully! You can now login.");
+
+document.getElementById("registerForm").reset();
+showForm("login");
+document.getElementById("loginMobile").value=mobile;
+showMessage("Account created successfully! Please login.");
+}catch(error){
+showMessage("Account save nahi ho paya. Please try again.");
+}
+});
+
+document.getElementById("loginForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+const mobile=document.getElementById("loginMobile").value.trim();
+const password=document.getElementById("loginPassword").value;
+
+const customers=getCustomers();
+
+const customer=customers.find(c=>
+c.mobile===mobile && c.password===password
+);
+
+if(!customer){
+showMessage("Incorrect mobile number or password. Please register first.");
+return;
+}
+
+try{
+localStorage.setItem(SESSION_KEY,JSON.stringify({
+name:customer.name,
+mobile:customer.mobile,
+email:customer.email||""
+}));
+
+showMessage("Login successful! Welcome, "+customer.name+".");
+document.getElementById("loginForm").reset();
+}catch(error){
+showMessage("Login session save nahi ho paya.");
+}
+});
+</script>
+
+</body>
+</html>

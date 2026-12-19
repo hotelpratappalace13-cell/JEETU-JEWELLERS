@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Orders | JEETU JEWELLERS</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.orders-hero{
+background:#17130e;color:white;text-align:center;padding:50px 15px;
+}
+.orders-hero h1{
+font-family:'Playfair Display',serif;color:#c69b45;font-size:38px;
+}
+.orders-hero p{color:#ddd2c1;margin-top:10px}
+.tracking-box{
+max-width:700px;margin:40px auto;padding:28px;background:white;
+border-radius:8px;box-shadow:0 5px 25px rgba(0,0,0,.06);
+}
+.tracking-box h2{
+font-family:'Playfair Display',serif;margin-bottom:10px;text-align:center;
+}
+.tracking-box>p{text-align:center;color:#777;margin-bottom:20px}
+.tracking-box label{display:block;margin:12px 0 6px;font-weight:600}
+.tracking-box input{
+width:100%;padding:13px;border:1px solid #ddd;border-radius:5px;
+box-sizing:border-box;font-size:15px;
+}
+.tracking-box button{width:100%;margin-top:15px;cursor:pointer}
+.order-result{
+display:none;margin-top:25px;padding:20px;
+background:#faf7f0;border-left:4px solid #c69b45;border-radius:5px;
+}
+.order-result h3{color:#a77a25;margin-bottom:15px}
+.order-info{
+display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0;
+}
+.info-card{
+background:white;padding:12px;border-radius:5px;overflow-wrap:anywhere;
+}
+.info-card small{color:#777;display:block;margin-bottom:5px}
+.info-card strong{color:#222}
+.status-label{
+display:inline-block;padding:7px 13px;background:#f1e4c8;
+color:#795719;border-radius:20px;font-weight:bold;
+}
+.order-product{
+display:flex;justify-content:space-between;gap:12px;
+padding:10px 0;border-bottom:1px solid #e8dfce;
+}
+.not-found{
+display:none;margin-top:20px;padding:15px;background:#fff1f0;
+color:#a52a2a;border-radius:5px;text-align:center;
+}
+@media(max-width:600px){
+.orders-hero h1{font-size:30px}
+.tracking-box{margin:25px 15px;padding:20px}
+.order-info{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+<a href="index.html" class="logo">JEETU JEWELLERS</a>
+<nav>
+<a href="index.html">Home</a>
+<a href="products.html">Products</a>
+<a href="rates.html">Gold Rates</a>
+<a href="wishlist.html">Wishlist</a>
+<a href="cart.html">Cart</a>
+</nav>
+</header>
+
+<section class="orders-hero">
+<h1>My Orders</h1>
+<p>Track your jewellery order anytime, anywhere.</p>
+</section>
+
+<main class="container section">
+
+<div class="tracking-box">
+
+<h2>Track Your Order</h2>
+<p>Enter your Order ID to check your order details and status.</p>
+
+<form id="trackingForm">
+<label for="orderId">Order ID</label>
+<input type="text" id="orderId"
+placeholder="Example: JJ123456789" required>
+<button type="submit" class="btn">Track Order</button>
+</form>
+
+<div class="not-found" id="notFound">
+Order nahi mila. Please Order ID check karke dobara try karein.
+</div>
+
+<div class="order-result" id="orderResult">
+
+<h3>Order Information</h3>
+
+<div class="order-info">
+<div class="info-card">
+<small>Order ID</small>
+<strong id="resultOrderId"></strong>
+</div>
+
+<div class="info-card">
+<small>Order Date</small>
+<strong id="resultDate"></strong>
+</div>
+
+<div class="info-card">
+<small>Customer Name</small>
+<strong id="resultName"></strong>
+</div>
+
+<div class="info-card">
+<small>Mobile Number</small>
+<strong id="resultMobile"></strong>
+</div>
+
+<div class="info-card">
+<small>Payment Preference</small>
+<strong id="resultPayment"></strong>
+</div>
+
+<div class="info-card">
+<small>Order Status</small>
+<strong><span class="status-label" id="resultStatus"></span></strong>
+</div>
+</div>
+
+<h3>Ordered Products</h3>
+<div id="resultItems"></div>
+
+<div class="info-card" style="margin-top:15px">
+<small>Order Total</small>
+<strong id="resultTotal" style="font-size:20px;color:#a77a25"></strong>
+</div>
+
+<h3 style="margin-top:20px">Delivery Address</h3>
+<div class="info-card" id="resultAddress"></div>
+
+</div>
+
+</div>
+</main>
+
+<footer>
+<h2>JEETU JEWELLERS</h2>
+<p>Elegance • Trust • Tradition</p>
+<p>Premium Gold, Silver & Diamond Jewellery</p>
+<div class="footer-bottom">
+© 2026 JEETU JEWELLERS. All Rights Reserved.
+</div>
+</footer>
+
+<script>
+function readOrders(){
+try{
+const data=JSON.parse(localStorage.getItem("jeetuOrders"));
+return Array.isArray(data)?data:[];
+}catch(e){
+return [];
+}
+}
+
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,function(c){
+return {
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c];
+});
+}
+
+function money(value){
+return "₹"+Number(value||0).toLocaleString("en-IN");
+}
+
+document.getElementById("trackingForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+const searchId=document.getElementById("orderId").value.trim().toLowerCase();
+const orders=readOrders();
+
+const order=orders.find(item=>
+String(item.orderId||item.id||"").trim().toLowerCase()===searchId
+);
+
+const result=document.getElementById("orderResult");
+const notFound=document.getElementById("notFound");
+
+result.style.display="none";
+notFound.style.display="none";
+
+if(!order){
+notFound.style.display="block";
+return;
+}
+
+document.getElementById("resultOrderId").textContent=order.orderId||order.id||"";
+document.getElementById("resultName").textContent=order.customer||order.name||"";
+document.getElementById("resultMobile").textContent=order.phone||order.mobile||"";
+document.getElementById("resultPayment").textContent=order.paymentMethod==="COD"?"Cash on Delivery":order.paymentMethod||"Not specified";
+document.getElementById("resultStatus").textContent=order.status||"New";
+document.getElementById("resultTotal").textContent=money(order.total);
+
+let dateText="Not available";
+if(order.date){
+const d=new Date(order.date);
+if(!isNaN(d.getTime())){
+dateText=d.toLocaleString("en-IN");
+}
+}
+document.getElementById("resultDate").textContent=dateText;
+
+const items=Array.isArray(order.items)?order.items:[];
+document.getElementById("resultItems").innerHTML=items.length?
+items.map(item=>{
+const qty=Number(item.quantity)||1;
+const price=Number(item.price)||0;
+return `
+<div class="order-product">
+<div>
+<strong>${escapeHTML(item.name||"Jewellery Product")}</strong>
+<div style="font-size:13px;color:#777">Quantity: ${qty}</div>
+</div>
+<strong>${money(price*qty)}</strong>
+</div>`;
+}).join(""):"Product details unavailable";
+
+const address=[
+order.address,order.city,order.state,order.pin
+].filter(Boolean).join(", ");
+
+document.getElementById("resultAddress").textContent=address||"Not available";
+
+result.style.display="block";
+});
+</script>
+
+</body>
+</html>
