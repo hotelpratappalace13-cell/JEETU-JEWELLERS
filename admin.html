@@ -36,12 +36,13 @@ input,select,textarea{width:100%;padding:13px;margin:7px 0 14px;border:1px solid
 .product,.order{border-bottom:1px solid #eee;padding:15px 0}
 .photos{display:flex;gap:8px;flex-wrap:wrap}
 .photos img{width:85px;height:85px;object-fit:cover;border-radius:8px}
-.preview{display:flex;gap:8px;flex-wrap:wrap}
+.preview{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 15px}
 .preview img{width:75px;height:75px;object-fit:cover;border-radius:8px}
 .danger{background:#922b2b;color:white}
 .secondary{background:#555;color:white}
 .notice{background:#fff8e8;border:1px solid #e7d4a8;padding:15px;margin-top:20px;border-radius:8px;font-size:13px;line-height:1.6}
 .error{color:#b00020}
+.hint{font-size:13px;color:#777;margin-top:-8px;margin-bottom:12px}
 table{border-collapse:collapse;width:100%;min-width:500px}
 th,td{border:1px solid #eee;padding:9px;text-align:left;font-size:13px}
 th{background:#f5f2eb}
@@ -107,6 +108,7 @@ footer h2{color:#c69b45}
 <h2 id="formHeading">Add New Jewellery Product</h2>
 
 <form id="productForm">
+
 <label>Product Name</label>
 <input id="pName" required placeholder="Example: Gold Ring">
 
@@ -125,14 +127,24 @@ footer h2{color:#c69b45}
 <option value="artificial">Artificial Jewellery</option>
 </select>
 
+<label>Metal</label>
+<input id="pMetal" placeholder="Example: 22K Gold, Silver, Diamond">
+
+<label>Weight</label>
+<input id="pWeight" placeholder="Example: 5.5 gram">
+
+<label>Purity</label>
+<input id="pPurity" placeholder="Example: 22K, 18K, 925">
+
 <label>Price (₹)</label>
-<input id="pPrice" type="number" min="1" required>
+<input id="pPrice" type="number" min="1" required placeholder="Enter product price">
 
 <label>Available Stock</label>
 <input id="pStock" type="number" min="0" value="0" required>
 
-<label>Product Photos (maximum 3)</label>
+<label>Product Photos (Minimum 3, Maximum 5)</label>
 <input id="pPhotos" type="file" accept="image/*" multiple>
+<p class="hint">Naye product ke liye 3 photos zaroori hain. Edit karte waqt purani photos rahengi aur nayi photos add kar sakte ho. Total 5 photos tak.</p>
 <div class="preview" id="photoPreview"></div>
 
 <label>Description</label>
@@ -188,27 +200,32 @@ footer h2{color:#c69b45}
 
 <script>
 const $ = id => document.getElementById(id);
+
 const PRODUCT_KEY = "jeetuProducts";
 const RATE_KEY = "jeetuRates";
 const ORDER_KEY = "jeetuOrders";
+
+const MIN_PHOTOS = 3;
+const MAX_PHOTOS = 5;
+
 let editingId = null;
 let oldImages = [];
 
-function read(key, fallback) {
-  try {
-    const value = JSON.parse(localStorage.getItem(key));
+function read(key,fallback){
+  try{
+    const value=JSON.parse(localStorage.getItem(key));
     return value ?? fallback;
-  } catch(e) {
+  }catch(e){
     return fallback;
   }
 }
 
-function save(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
+function save(key,value){
+  try{
+    localStorage.setItem(key,JSON.stringify(value));
     return true;
-  } catch(e) {
-    alert("Browser storage full ho sakti hai. Kam ya chhoti photos select karo.");
+  }catch(e){
+    alert("Browser storage full ho sakti hai. Photos ko chhota karke try karo.");
     return false;
   }
 }
@@ -226,33 +243,57 @@ function safe(value){
 
 function updateDashboard(){
   const p=products(),o=orders();
+
   $("totalProducts").textContent=p.length;
   $("totalOrders").textContent=o.length;
-  $("totalRevenue").textContent=money(o.reduce((s,x)=>s+Number(x.total||0),0));
-  $("availableStock").textContent=p.reduce((s,x)=>s+Number(x.stock||0),0);
+  $("totalRevenue").textContent=money(
+    o.reduce((s,x)=>s+Number(x.total||0),0)
+  );
+  $("availableStock").textContent=
+    p.reduce((s,x)=>s+Number(x.stock||0),0);
 }
 
 function optimize(file){
   return new Promise((resolve,reject)=>{
     const reader=new FileReader();
+
     reader.onerror=()=>reject(new Error("Photo read failed"));
+
     reader.onload=()=>{
       const img=new Image();
+
       img.onerror=()=>reject(new Error("Invalid photo"));
+
       img.onload=()=>{
-        const max=1200,ratio=Math.min(1,max/img.width,max/img.height);
+        const max=900;
+        const ratio=Math.min(1,max/img.width,max/img.height);
+
         const canvas=document.createElement("canvas");
         canvas.width=Math.round(img.width*ratio);
         canvas.height=Math.round(img.height*ratio);
+
         const ctx=canvas.getContext("2d");
         ctx.fillStyle="#fff";
         ctx.fillRect(0,0,canvas.width,canvas.height);
         ctx.drawImage(img,0,0,canvas.width,canvas.height);
-        resolve(canvas.toDataURL("image/jpeg",.72));
+
+        resolve(canvas.toDataURL("image/jpeg",.60));
       };
+
       img.src=reader.result;
     };
+
     reader.readAsDataURL(file);
+  });
+}
+
+function showImages(images){
+  $("photoPreview").innerHTML="";
+
+  images.forEach(src=>{
+    const img=document.createElement("img");
+    img.src=src;
+    $("photoPreview").appendChild(img);
   });
 }
 
@@ -263,25 +304,36 @@ function resetForm(){
   $("formHeading").textContent="Add New Jewellery Product";
   $("saveProduct").textContent="Save Product";
   $("cancelEdit").style.display="none";
-  $("pPhotos").required=true;
+
   editingId=null;
   oldImages=[];
 }
 
 function previewPhotos(){
   const files=Array.from($("pPhotos").files||[]);
-  $("photoPreview").innerHTML="";
-  if(files.length>3){
-    alert("Maximum 3 photos select karo.");
+
+  if(files.length>MAX_PHOTOS){
+    alert("Ek baar mein maximum 5 new photos select karo.");
     $("pPhotos").value="";
     return;
   }
+
+  if(files.some(file=>!file.type.startsWith("image/"))){
+    alert("Sirf image files select karo.");
+    $("pPhotos").value="";
+    return;
+  }
+
+  if(oldImages.length+files.length>MAX_PHOTOS){
+    alert("Purani aur nayi photos milakar maximum 5 hi ho sakti hain.");
+    $("pPhotos").value="";
+    showImages(oldImages);
+    return;
+  }
+
+  showImages(oldImages);
+
   files.forEach(file=>{
-    if(!file.type.startsWith("image/")){
-      alert("Sirf image files select karo.");
-      $("pPhotos").value="";
-      return;
-    }
     const img=document.createElement("img");
     img.src=URL.createObjectURL(file);
     $("photoPreview").appendChild(img);
@@ -290,6 +342,7 @@ function previewPhotos(){
 
 async function saveProduct(event){
   event.preventDefault();
+
   const name=$("pName").value.trim();
   const price=Number($("pPrice").value);
   const stock=Number($("pStock").value);
@@ -299,12 +352,19 @@ async function saveProduct(event){
     alert("Product details sahi bharo.");
     return;
   }
-  if(files.length>3){
-    alert("Maximum 3 photos allowed.");
+
+  if(oldImages.length+files.length>MAX_PHOTOS){
+    alert("Total maximum 5 photos allowed hain.");
     return;
   }
-  if(!editingId && files.length===0){
-    alert("Kam se kam ek product photo select karo.");
+
+  if(!editingId && files.length<MIN_PHOTOS){
+    alert("Naye product ke liye kam se kam 3 photos select karo.");
+    return;
+  }
+
+  if(editingId && oldImages.length+files.length<MIN_PHOTOS){
+    alert("Product mein total kam se kam 3 photos hone chahiye.");
     return;
   }
 
@@ -312,33 +372,47 @@ async function saveProduct(event){
   $("saveProduct").textContent="Saving...";
 
   try{
-    const images=files.length
+    const newImages=files.length
       ? await Promise.all(files.map(optimize))
-      : oldImages;
+      : [];
 
+    const images=[...oldImages,...newImages];
     const list=products();
+
     const product={
       id:editingId||("JJ"+Date.now()),
-      name,
+      name:name,
       category:$("pCategory").value,
       type:$("pType").value,
-      price,stock,images,
+      metal:$("pMetal").value.trim(),
+      weight:$("pWeight").value.trim(),
+      purity:$("pPurity").value.trim(),
+      price:price,
+      stock:stock,
+      images:images,
       image:images[0]||"",
       description:$("pDescription").value.trim(),
       updatedAt:new Date().toISOString()
     };
 
-    const index=list.findIndex(x=>String(x.id)===String(editingId));
-    if(index>=0) list[index]=product;
-    else list.push(product);
+    const index=list.findIndex(
+      x=>String(x.id)===String(editingId)
+    );
+
+    if(index>=0){
+      list[index]={...list[index],...product};
+    }else{
+      list.push(product);
+    }
 
     if(save(PRODUCT_KEY,list)){
       resetForm();
       renderAll();
-      alert(index>=0?"Product updated!":"Product added!");
+      alert(index>=0?"Product updated successfully!":"Product added successfully!");
     }
+
   }catch(e){
-    alert("Photo process nahi ho payi. Chhoti photo try karo.");
+    alert("Photos process nahi ho paayi. Chhoti photos try karo.");
   }finally{
     $("saveProduct").disabled=false;
     $("saveProduct").textContent=editingId?"Update Product":"Save Product";
@@ -348,74 +422,103 @@ async function saveProduct(event){
 function editProduct(id){
   const p=products().find(x=>String(x.id)===String(id));
   if(!p)return;
+
   editingId=p.id;
   oldImages=p.images|| (p.image?[p.image]:[]);
+
   $("pName").value=p.name||"";
   $("pCategory").value=p.category||"Gold";
   $("pType").value=p.type||"fine";
+  $("pMetal").value=p.metal||"";
+  $("pWeight").value=p.weight||"";
+  $("pPurity").value=p.purity||"";
   $("pPrice").value=p.price||"";
   $("pStock").value=p.stock??0;
   $("pDescription").value=p.description||"";
   $("pPhotos").value="";
-  $("pPhotos").required=false;
-  $("photoPreview").innerHTML=oldImages.map(src=>`<img src="${safe(src)}">`).join("");
+
+  showImages(oldImages);
+
   $("formHeading").textContent="Edit Jewellery Product";
   $("saveProduct").textContent="Update Product";
   $("cancelEdit").style.display="inline-block";
+
   $("productsPanel").scrollIntoView({behavior:"smooth"});
 }
 
 function deleteProduct(id){
   if(!confirm("Kya product delete karna hai?"))return;
-  save(PRODUCT_KEY,products().filter(p=>String(p.id)!==String(id)));
-  renderAll();
-}
 
-function renderProducts(){
-  const list=products();
-  $("artificialList").innerHTML=list.filter(p=>p.type==="artificial"||p.category==="Artificial")
-    .map(p=>productCard(p)).join("")||"<p>No artificial products added.</p>";
-  $("stockList").innerHTML=list.map(p=>`
-    <div class="product">
-      <strong>${safe(p.name)}</strong>
-      <p>Category: ${safe(p.category)} | Stock: ${Number(p.stock||0)}</p>
-      <button onclick="editProduct('${safe(p.id)}')">Edit</button>
-    </div>`).join("")||"<p>No products available.</p>";
+  save(
+    PRODUCT_KEY,
+    products().filter(p=>String(p.id)!==String(id))
+  );
+
+  renderAll();
 }
 
 function productCard(p){
   const photos=p.images|| (p.image?[p.image]:[]);
+
   return `<div class="product">
-    <div class="photos">${photos.map(src=>`<img src="${safe(src)}">`).join("")}</div>
+    <div class="photos">
+      ${photos.map(src=>`<img src="${safe(src)}">`).join("")}
+    </div>
     <h3>${safe(p.name)}</h3>
     <p>${safe(p.category)} | ${safe(p.type)}</p>
+    <p>Metal: ${safe(p.metal||"Not added")}</p>
+    <p>Weight: ${safe(p.weight||"Not added")}</p>
+    <p>Purity: ${safe(p.purity||"Not added")}</p>
     <p>${money(p.price)} | Stock: ${Number(p.stock||0)}</p>
     <button onclick="editProduct('${safe(p.id)}')">Edit</button>
     <button class="danger" onclick="deleteProduct('${safe(p.id)}')">Delete</button>
   </div>`;
 }
 
+function renderProducts(){
+  const list=products();
+
+  $("artificialList").innerHTML=list
+    .filter(p=>p.type==="artificial"||p.category==="Artificial")
+    .map(p=>productCard(p)).join("")
+    ||"<p>No artificial products added.</p>";
+
+  $("stockList").innerHTML=list.map(p=>`
+    <div class="product">
+      <strong>${safe(p.name)}</strong>
+      <p>Category: ${safe(p.category)} | Stock: ${Number(p.stock||0)}</p>
+      <button onclick="editProduct('${safe(p.id)}')">Edit</button>
+    </div>
+  `).join("")||"<p>No products available.</p>";
+}
+
 function renderRates(){
   const r=rates();
+
   $("gold24").value=r.gold24||"";
   $("gold22").value=r.gold22||"";
   $("gold18").value=r.gold18||"";
   $("silver").value=r.silver||"";
+
   const history=r.history||[];
+
   $("rateHistory").innerHTML=history.length?`
     <h3>Previous Rate Updates</h3>
     <div class="table-wrap"><table>
     <tr><th>Date</th><th>24K</th><th>22K</th><th>18K</th><th>Silver</th></tr>
     ${history.map(x=>`<tr>
     <td>${safe(new Date(x.date).toLocaleString("en-IN"))}</td>
-    <td>${money(x.gold24)}</td><td>${money(x.gold22)}</td>
-    <td>${money(x.gold18)}</td><td>${money(x.silver)}</td>
+    <td>${money(x.gold24)}</td>
+    <td>${money(x.gold22)}</td>
+    <td>${money(x.gold18)}</td>
+    <td>${money(x.silver)}</td>
     </tr>`).join("")}
     </table></div>`:"<p>No rate history yet.</p>";
 }
 
 function renderOrders(){
   const list=orders();
+
   $("orderList").innerHTML=list.map(o=>`
     <div class="order">
       <h3>Order: ${safe(o.orderId||o.id||"")}</h3>
@@ -426,13 +529,20 @@ function renderOrders(){
       ${["New","Preparing","Complete","Delivered","Cancelled"].map(s=>
         `<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
       </select>
-    </div>`).join("")||"<p>No demo orders yet.</p>";
+    </div>
+  `).join("")||"<p>No demo orders yet.</p>";
 }
 
 function changeStatus(id,status){
   const list=orders();
   const item=list.find(o=>String(o.orderId||o.id)===String(id));
-  if(item){item.status=status;save(ORDER_KEY,list);updateDashboard();alert("Order status updated.");}
+
+  if(item){
+    item.status=status;
+    save(ORDER_KEY,list);
+    updateDashboard();
+    alert("Order status updated.");
+  }
 }
 
 function renderAll(){
@@ -444,6 +554,7 @@ function renderAll(){
 
 $("loginForm").addEventListener("submit",e=>{
   e.preventDefault();
+
   if($("ownerPin").value==="2580"){
     sessionStorage.setItem("jeetuDemoLogin","yes");
     $("loginScreen").style.display="none";
@@ -467,20 +578,31 @@ $("productForm").addEventListener("submit",saveProduct);
 $("pPhotos").addEventListener("change",previewPhotos);
 $("cancelEdit").addEventListener("click",resetForm);
 
+$("pCategory").addEventListener("change",()=>{
+  $("pType").value=
+    $("pCategory").value==="Artificial"?"artificial":"fine";
+});
+
 $("ratesForm").addEventListener("submit",e=>{
   e.preventDefault();
+
   const r={
     gold24:Number($("gold24").value),
     gold22:Number($("gold22").value),
     gold18:Number($("gold18").value),
     silver:Number($("silver").value)
   };
+
   if(Object.values(r).some(x=>!Number.isFinite(x)||x<=0)){
-    alert("Valid rates enter karo.");return;
+    alert("Valid rates enter karo.");
+    return;
   }
+
   const old=rates();
   const history=old.history||[];
+
   history.unshift({...r,date:new Date().toISOString()});
+
   if(save(RATE_KEY,{...r,history:history.slice(0,365)})){
     renderRates();
     alert("Rates saved!");
